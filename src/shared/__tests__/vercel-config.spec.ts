@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest'
 const config: unknown = JSON.parse(readFileSync('vercel.json', 'utf8'))
 
 interface VercelConfig {
+  redirects: { source: string; destination: string }[]
   rewrites: { source: string; destination: string }[]
   headers: { source: string; headers: { key: string; value: string }[] }[]
 }
@@ -44,7 +45,7 @@ describe('vercel.json', () => {
   describe('the SPA rewrite', () => {
     const pattern = new RegExp(`^${vercel.rewrites[0]?.source ?? ''}$`)
 
-    it.each(['/', '/ledger', '/insights', '/profile', '/settings', '/login', '/anything'])(
+    it.each(['/app/', '/app/ledger', '/app/insights', '/app/settings', '/app/anything'])(
       'answers %s with the shell, because every route is client-side',
       (path) => {
         expect(pattern.test(path)).toBe(true)
@@ -52,12 +53,12 @@ describe('vercel.json', () => {
     )
 
     it.each([
-      '/assets/index-DuanxngM.js',
-      '/assets/MonthView-C_S-70J8.js',
-      '/assets/index-abc.css',
-      '/sw.js',
-      '/workbox-2fbc6a65.js',
-      '/manifest.webmanifest',
+      '/app/assets/index-DuanxngM.js',
+      '/app/assets/MonthView-C_S-70J8.js',
+      '/app/assets/index-abc.css',
+      '/app/sw.js',
+      '/app/workbox-2fbc6a65.js',
+      '/app/manifest.webmanifest',
     ])('leaves %s alone, so a missing one 404s instead of returning HTML', (path) => {
       // A rewrite here is what produced "Expected a JavaScript-or-Wasm module
       // script but the server responded with a MIME type of text/html" for
@@ -66,22 +67,39 @@ describe('vercel.json', () => {
     })
   })
 
-  describe('caching', () => {
-    const ruleFor = (source: string) =>
-      vercel.headers.find((rule) => rule.source === source)?.headers[0]?.value ?? ''
+  it.each(['/', '/en', '/sw.js', '/screens.json'])('leaves %s to the landing site', (path) => {
+    for (const { source } of vercel.rewrites) {
+      expect(new RegExp(`^${source}$`).test(path)).toBe(false)
+    }
+  })
 
-    it.each(['/', '/index.html', '/sw.js'])('never caches %s', (source) => {
+  it.each(['ledger', 'insights', 'profile', 'settings', 'login', 'signup'])(
+    'sends the old address of /%s to the new one',
+    (screen) => {
+      const moved = vercel.redirects.find(({ destination }) => destination === '/app/:screen')
+      const screens = /^\/:screen\((.*)\)$/.exec(moved?.source ?? '')?.[1]?.split('|')
+
+      expect(screens).toContain(screen)
+    },
+  )
+
+  describe('caching', () => {
+    const ruleFor = (path: string) =>
+      vercel.headers.find(({ source }) => new RegExp(`^${source}$`).test(path))?.headers[0]
+        ?.value ?? ''
+
+    it.each(['/', '/en', '/app/', '/sw.js', '/app/sw.js'])('never caches %s', (source) => {
       // The entry document is the only file that knows which hashed chunks
       // belong to this build. A cached copy keeps asking for the previous one.
       expect(ruleFor(source)).toMatch(/max-age=0/)
       expect(ruleFor(source)).toMatch(/must-revalidate/)
     })
 
-    it('caches hashed assets forever', () => {
+    it.each(['/assets/index-a1.js', '/app/assets/index-a1.js'])('caches %s forever', (path) => {
       // The content behind a hashed name can never change, so revalidating is
       // pure latency.
-      expect(ruleFor('/assets/(.*)')).toMatch(/immutable/)
-      expect(ruleFor('/assets/(.*)')).toMatch(/max-age=31536000/)
+      expect(ruleFor(path)).toMatch(/immutable/)
+      expect(ruleFor(path)).toMatch(/max-age=31536000/)
     })
   })
 })

@@ -119,7 +119,8 @@ const router = createRouter({
 router.onError((error, to) => {
   if (!isChunkLoadError(error) || !shouldReload()) return
 
-  window.location.assign(to.fullPath)
+  // `href`, not `fullPath`: the address the browser needs starts with /app/.
+  window.location.assign(router.resolve(to).href)
 })
 
 router.beforeEach(authGuard)

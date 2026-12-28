@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Runs before anything is drawn.
+      ;(function () {
+        // Supabase sends a login or a confirmation link to the root when it does
+        // not know the app's address. The answer belongs to the app.
+        var hash = location.hash
+        var search = location.search
+        if (
+          /[#&](access_token|error|error_code)=/.test(hash) ||
+          /[?&](code|error_code)=/.test(search)
+        ) {
+          location.replace('/app/' + search + hash)
+          return
+        }
+        // Opened from an icon that was installed while the app was the root. On an
+        // iPhone such an icon keeps the old address for good.
+        if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+          location.replace('/app/')
+          return
+        }
+        try {
+          if (location.pathname === '/' && localStorage.getItem('kakei-site-lang') === 'en') {
+            location.replace('/en' + search + hash)
+            return
+          }
+          // The app's own keys: a theme or palette chosen here is there too.
+          var theme = localStorage.getItem('kakei-theme') || 'system'
+          var palette = localStorage.getItem('kakei-palette')
+          var night = matchMedia('(prefers-color-scheme: dark)').matches
+          if (theme === 'dark' || (theme === 'system' && night)) {
+            document.documentElement.classList.add('dark')
+          }
+          if (palette && palette !== 'rei') document.documentElement.dataset.palette = palette
+        } catch (e) {
+          /* storage blocked */
+        }
+      })()
+    </script>
+    <noscript
+      ><style>
+        .rv {
+          opacity: 1;
+          filter: none;
+        }
+      </style></noscript
+    >
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

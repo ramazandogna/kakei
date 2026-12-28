@@ -119,12 +119,14 @@ and everyone else's.
 
 - **Site URL**: the production origin — `https://kakei-money.vercel.app`.
 - **Redirect URLs**, one line each:
+  - `https://kakei-money.vercel.app/app/`
   - `https://kakei-money.vercel.app/**`
   - `http://localhost:5173/**` — development
   - `https://kakei-money-*.vercel.app/**` — Vercel previews, if you use them
 
-The app signs in with `redirectTo: window.location.origin`, so any origin it is
-served from has to be on that list or Google returns to the Site URL instead.
+The app signs in with `redirectTo: <origin>/app/`, so any origin it is served
+from has to be on that list or Google returns to the Site URL instead. The
+landing site at the root passes such an answer on to the app.
 
 ## 3. Environment variables
 
@@ -197,10 +199,10 @@ requires a redeploy**, not just a restart.
 Only needed for the keep-alive workflow, which stops a free Supabase project
 pausing after seven idle days and taking the live demo with it:
 
-| Secret                  | Value                               |
-| ----------------------- | ----------------------------------- |
-| `SUPABASE_URL`          | `https://<project-ref>.supabase.co` |
-| `SUPABASE_ANON_KEY`     | the anon key                        |
+| Secret                   | Value                               |
+| ------------------------ | ----------------------------------- |
+| `VITE_SUPABASE_URL`      | `https://<project-ref>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | the publishable key                 |
 
 Without them the workflow logs a warning and skips, rather than failing.
 
@@ -220,9 +222,11 @@ shape as `hibi-habit`, since the two are siblings.
 | Install command  | `pnpm install`  |
 | Node version     | 24.x            |
 
-[`vercel.json`](../vercel.json) rewrites to `index.html`, which is what makes a
-cold load of `/ledger?direction=out` work — every route in this app is
-client-side. Two details in it are load-bearing:
+The build writes the landing site to `dist/` and the app to `dist/app/`.
+[`vercel.json`](../vercel.json) rewrites `/app/…` to the app's `index.html`, which
+is what makes a cold load of `/app/ledger?direction=out` work — every route in this app is
+client-side. The addresses from before the move (`/ledger`, `/login`, …) redirect
+to the same screen under `/app/`. Two details in it are load-bearing:
 
 - **Asset paths are excluded from the rewrite.** Every route is a dynamic import
   with a content-hashed filename, so a tab left open across a deploy asks for
@@ -255,8 +259,8 @@ Or check it in a private window first, which starts with no worker at all.
 - Sign in with Google from the deployed origin. A redirect back to the wrong
   host means the origin is missing from **Redirect URLs**.
 - Add an entry, then open the Month tab: in, out and net should all move.
-- Install it to the Home Screen and reopen it offline; the shell should still
-  render.
+- Install it to the Home Screen from `/app/` and reopen it offline; the month and
+  the ledger you last saw should be there.
 
 ## What is deliberately not here
 
