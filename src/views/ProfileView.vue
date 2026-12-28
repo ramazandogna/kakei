@@ -19,6 +19,7 @@ import { useAuthStore } from '@/features/auth/auth.store'
 import { useCategories } from '@/features/categories/categories.queries'
 import { useTransactionCount } from '@/features/transactions/transactions.queries'
 import { useProfile, useUpdateProfile } from '@/features/profile/profile.queries'
+import { reportFailed } from '@/shared/lib/report'
 import InstallPrompt from '@/features/pwa/components/InstallPrompt.vue'
 
 const auth = useAuthStore()
@@ -63,7 +64,12 @@ const memberSince = computed(() => {
 })
 
 async function logout() {
-  await auth.signOut()
+  try {
+    await auth.signOut()
+  } catch {
+    // Offline, most likely: say so, or it looks as if the button did nothing.
+    return reportFailed()
+  }
   await router.push('/login')
 }
 </script>

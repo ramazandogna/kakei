@@ -18,4 +18,9 @@ import { createQueryDefaults } from 'rei-kit/app'
  * queryClient.invalidateQueries({ queryKey: transactionKeys.lists() })
  * ```
  */
-export const queryClient = new QueryClient({ defaultOptions: createQueryDefaults() })
+export const queryClient = new QueryClient({
+  // A day rather than the kit's five minutes: what leaves the cache also leaves
+  // the copy kept for reading offline (kept-entries.ts), and a ledger read this
+  // morning should still open on the train home.
+  defaultOptions: createQueryDefaults({ gcTime: 24 * 60 * 60_000 }),
+})
