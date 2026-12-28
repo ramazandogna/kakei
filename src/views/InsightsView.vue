@@ -19,6 +19,8 @@ import MonthlyBars from '@/features/reports/components/MonthlyBars.vue'
 import ShareOfIncome from '@/features/reports/components/ShareOfIncome.vue'
 import { rollUp, totalFor } from '@/features/reports/roll-up'
 import { useCategoryReport, useMonthlyTotals } from '@/features/reports/reports.queries'
+import { useCategories } from '@/features/categories/categories.queries'
+import LoadError from '@/shared/ui/LoadError.vue'
 import { useMonthStartDay } from '@/features/profile/profile.queries'
 import { lastPeriods, periodFor, previousPeriod } from '@/shared/lib/period'
 import { toneClasses } from '@/shared/lib/tones'
@@ -49,10 +51,13 @@ const totals = useMonthlyTotals(
 
 const report = useCategoryReport(period, previous)
 
+const { data: categories } = useCategories()
+const failed = computed(() => totals.isError.value || report.isError.value)
+
 const rows = computed(() => report.data.value ?? [])
 const incomeMinor = computed(() => totalFor(rows.value, 'in'))
 
-const spending = computed(() => rollUp(rows.value, 'out'))
+const spending = computed(() => rollUp(rows.value, 'out', categories.value))
 
 /** The deep-dive works for income too, so the direction is a control. */
 const direction = ref<Direction>('out')
@@ -62,7 +67,7 @@ const DIRECTION_OPTIONS = computed(() => [
   { value: 'in' as Direction, label: t('direction.inLong') },
 ])
 
-const diveSlices = computed(() => rollUp(rows.value, direction.value))
+const diveSlices = computed(() => rollUp(rows.value, direction.value, categories.value))
 
 const selectedId = ref<string | null | undefined>(undefined)
 
@@ -88,7 +93,13 @@ function openPeriod(periodStart: string) {
   <div class="flex w-full flex-col gap-6">
     <PageHeader :title="$t('insights.title')" />
 
-    <SkeletonList v-if="totals.isPending.value" :rows="5" :label="$t('common.loading')" />
+    <LoadError
+      v-if="failed"
+      :busy="totals.isFetching.value || report.isFetching.value"
+      @retry="(totals.refetch(), report.refetch())"
+    />
+
+    <SkeletonList v-else-if="totals.isPending.value" :rows="5" :label="$t('common.loading')" />
 
     <EmptyState
       v-else-if="periodsWithMoney === 0"

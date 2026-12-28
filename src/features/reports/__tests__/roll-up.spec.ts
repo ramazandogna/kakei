@@ -57,6 +57,17 @@ describe('rollUp', () => {
     expect(slices[0]?.tone).toBe('clay')
   })
 
+  it('takes a heading the report left out from the category list', () => {
+    // `category_report` omits a parent with no money of its own.
+    const slices = rollUp(
+      [row({ category_id: KONBINI, parent_id: FOOD, name: 'Konbini', current_minor: 2000 })],
+      'out',
+      [{ id: FOOD, name: 'Food', tone: 'clay', icon: null }],
+    )
+
+    expect(slices[0]).toMatchObject({ id: FOOD, name: 'Food', tone: 'clay', currentMinor: 2000 })
+  })
+
   it('keeps money whose category was deleted, so the shares add up', () => {
     const slices = rollUp(
       [row({ category_id: RENT, name: 'Rent', current_minor: 7500 }), row({ current_minor: 2500 })],
@@ -127,6 +138,15 @@ describe('movers', () => {
     const fun = movers(slices, 10).find((mover) => mover.name === 'Fun')
 
     expect(fun?.deltaPercent).toBeNull()
+  })
+
+  it('drops a change that would print as 0%', () => {
+    const still = rollUp(
+      [row({ category_id: 'a', name: 'Rent', current_minor: 90100, previous_minor: 90000 })],
+      'out',
+    )
+
+    expect(movers(still, 10)).toHaveLength(0)
   })
 
   it('honours the limit', () => {

@@ -27,7 +27,7 @@ const ROWS = [
         :class="row.need ? 'bg-positive' : 'bg-warning'"
         :style="{ width: row.width }"
       />
-      <span class="text-[11px] font-semibold" :class="row.need ? 'text-positive' : 'text-warning'">
+      <span class="text-xs font-semibold" :class="row.need ? 'text-positive' : 'text-warning'">
         {{ row.need ? $t('necessity.need') : $t('necessity.want') }}
       </span>
     </div>

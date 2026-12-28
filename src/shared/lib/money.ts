@@ -167,6 +167,22 @@ export function parseAmount(input: string, currency: string): number | null {
 }
 
 /**
+ * A whole percentage the way the language writes it.
+ *
+ * @param percent - 0 to 100, already rounded.
+ * @param locale - BCP 47 tag.
+ *
+ * @example
+ * ```ts
+ * formatPercent(20, 'tr-TR')  // '%20'
+ * formatPercent(20, 'en-GB')  // '20%'
+ * ```
+ */
+export function formatPercent(percent: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: 'percent' }).format(percent / 100)
+}
+
+/**
  * A share as a whole percentage, guarding the empty month.
  *
  * @param part - Numerator in minor units.

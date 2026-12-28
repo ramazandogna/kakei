@@ -74,9 +74,9 @@ async function deleteData() {
       stacked
     >
       <BaseButton
-        variant="ghost"
+        variant="secondary"
         size="sm"
-        class="self-start"
+        class="min-h-11 self-start"
         :loading="isExporting"
         @click="exportData"
       >

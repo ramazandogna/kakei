@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArchiveRestore, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Archive, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 
 import {
   BaseButton,
@@ -64,6 +64,18 @@ function openNew() {
 function openEdit(category: Category) {
   editing.value = category
   formOpen.value = true
+}
+
+function archiveEditing() {
+  if (editing.value) archive.mutate(editing.value.id)
+  formOpen.value = false
+}
+
+/** One sheet closes before the next opens: two would share one focus trap. */
+function deleteEditing() {
+  const category = editing.value
+  formOpen.value = false
+  if (category) void askDelete(category)
 }
 
 /** Moving a heading reorders headings; moving a child reorders its siblings. */
@@ -138,131 +150,46 @@ const showArchived = ref(false)
 
     <BaseCard v-else as="ul" padding="none" class="divide-hair divide-y">
       <li v-for="node in tree" :key="node.category.id">
-        <div class="manage-row">
-          <ToneDot :fill="toneClasses(node.category.tone).fill" class="shrink-0" />
-          <span class="text-ink min-w-0 flex-1 truncate text-sm font-medium">
-            {{ node.category.name }}
-          </span>
-
-          <div class="flex shrink-0 items-center">
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.moveUp', { name: node.category.name })"
-              @click="move(node.category, -1)"
-            >
-              <ChevronDown class="size-4 rotate-180" />
-            </BaseButton>
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.moveDown', { name: node.category.name })"
-              @click="move(node.category, 1)"
-            >
-              <ChevronDown class="size-4" />
-            </BaseButton>
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.edit')"
-              @click="openEdit(node.category)"
-            >
-              <Pencil class="size-4" />
-            </BaseButton>
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.archive')"
-              @click="archive.mutate(node.category.id)"
-            >
-              <ArchiveRestore class="size-4" />
-            </BaseButton>
-            <BaseButton
-              variant="destructive"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.delete')"
-              @click="askDelete(node.category)"
-            >
-              <Trash2 class="size-4" />
-            </BaseButton>
-          </div>
-        </div>
-
-        <div v-for="child in node.children" :key="child.id" class="manage-row pl-9">
-          <span class="text-ink min-w-0 flex-1 truncate text-sm">{{ child.name }}</span>
-
-          <div class="flex shrink-0 items-center">
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.moveUp', { name: child.name })"
-              @click="move(child, -1)"
-            >
-              <ChevronDown class="size-4 rotate-180" />
-            </BaseButton>
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.moveDown', { name: child.name })"
-              @click="move(child, 1)"
-            >
-              <ChevronDown class="size-4" />
-            </BaseButton>
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.edit')"
-              @click="openEdit(child)"
-            >
-              <Pencil class="size-4" />
-            </BaseButton>
-            <BaseButton
-              variant="quiet"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.archive')"
-              @click="archive.mutate(child.id)"
-            >
-              <ArchiveRestore class="size-4" />
-            </BaseButton>
-            <BaseButton
-              variant="destructive"
-              icon
-              size="sm"
-              class="size-8 rounded-lg"
-              :aria-label="$t('common.delete')"
-              @click="askDelete(child)"
-            >
-              <Trash2 class="size-4" />
-            </BaseButton>
-          </div>
+        <div
+          v-for="category in [node.category, ...node.children]"
+          :key="category.id"
+          class="flex items-center pr-1"
+        >
+          <BaseButton
+            variant="unstyled"
+            class="manage-row"
+            :class="{ 'is-child': category.parent_id }"
+            @click="openEdit(category)"
+          >
+            <ToneDot
+              v-if="!category.parent_id"
+              :fill="toneClasses(category.tone).fill"
+              class="shrink-0"
+            />
+            <span class="truncate">{{ category.name }}</span>
+            <Pencil class="text-ink-soft ml-auto size-4 shrink-0" aria-hidden="true" />
+          </BaseButton>
+          <BaseButton
+            v-for="delta in [-1, 1]"
+            :key="delta"
+            variant="quiet"
+            icon
+            class="size-10 shrink-0"
+            :aria-label="
+              $t(delta < 0 ? 'common.moveUp' : 'common.moveDown', { name: category.name })
+            "
+            @click="move(category, delta)"
+          >
+            <ChevronDown class="size-4" :class="{ 'rotate-180': delta < 0 }" />
+          </BaseButton>
         </div>
       </li>
     </BaseCard>
 
-    <BaseButton variant="ghost" size="sm" class="self-start" @click="openNew">
+    <BaseButton variant="ghost" size="sm" class="min-h-11 self-start" @click="openNew">
       <Plus class="mr-1.5 inline size-4" aria-hidden="true" />
       {{ $t('category.new') }}
     </BaseButton>
-
-    <p class="text-ink-soft text-xs">{{ $t('category.archiveHint') }}</p>
 
     <section v-if="archivedForDirection.length > 0" class="flex flex-col gap-2">
       <BaseButton
@@ -305,6 +232,23 @@ const showArchived = ref(false)
         :direction="direction"
         @saved="formOpen = false"
       />
+
+      <div v-if="editing" class="border-hair mt-5 flex flex-col gap-2 border-t pt-4">
+        <p class="text-ink-soft text-xs">{{ $t('category.archiveHint') }}</p>
+        <div class="flex gap-2">
+          <BaseButton variant="ghost" size="sm" class="min-h-11" @click="archiveEditing">
+            <Archive class="mr-1.5 inline size-4" aria-hidden="true" />{{ $t('common.archive') }}
+          </BaseButton>
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            class="text-negative min-h-11"
+            @click="deleteEditing"
+          >
+            <Trash2 class="mr-1.5 inline size-4" aria-hidden="true" />{{ $t('common.delete') }}
+          </BaseButton>
+        </div>
+      </div>
     </BaseSheet>
 
     <BaseSheet
@@ -335,6 +279,11 @@ const showArchived = ref(false)
 @reference "@/assets/main.css";
 
 .manage-row {
-  @apply flex items-center gap-2 px-3 py-2.5;
+  @apply text-ink flex min-h-12 min-w-0 flex-1 items-center gap-2 px-3 text-left text-sm font-medium;
+}
+
+.is-child {
+  padding-left: 2.125rem;
+  font-weight: 400;
 }
 </style>

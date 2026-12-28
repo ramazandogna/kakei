@@ -30,7 +30,7 @@ const ja: MessageSchema = {
     month: '月',
     ledger: '記録',
     insights: '分析',
-    profile: 'プロフィール',
+    profile: 'マイページ',
   },
 
   topbar: {
@@ -95,6 +95,9 @@ const ja: MessageSchema = {
     emptyFiltered: '該当なし',
     emptyFilteredBody: 'この条件に合う記録はありません。条件を広げるか解除してください。',
     dayTotal: 'この日の合計',
+    sumOfShown: '表示中の最新 {count} 件の合計',
+    sumOfAll: '{count} 件の合計',
+    direction: '収入・支出',
   },
 
   month: {
@@ -109,11 +112,11 @@ const ja: MessageSchema = {
     againstLastBody: '最も動いたカテゴリ。',
     recent: '最近の記録',
     seeAll: 'すべて見る',
-    more: '{percent}% 増',
-    less: '{percent}% 減',
+    more: '{percent} 増',
+    less: '{percent} 減',
     appeared: '今期から',
     disappeared: '今期はなし',
-    steady: '大きな動きなし',
+    steady: 'ほぼ同じ',
     steadyBody: 'どのカテゴリも前の期間とほぼ同じでした。',
     empty: 'この期間の記録はありません',
     emptyBody: '記録を追加すると、ここから月の勘定が始まります。',
@@ -161,6 +164,7 @@ const ja: MessageSchema = {
     empty: 'カテゴリがありません',
     emptyBody: 'ひとつ追加すると、すぐに選択肢に現れます。',
     archiveHint: '元に戻せるのはアーカイブです。削除は戻せません。',
+    showAll: 'すべてのカテゴリ',
   },
 
   onboarding: {
@@ -202,6 +206,14 @@ const ja: MessageSchema = {
       'すべての表に行単位のセキュリティがあり、すべての規則があなたのアカウントに紐づいています。他人の行を隠しているのではなく、Postgres が返さないのです。すべてを一つのファイルに書き出すことも、設定から全部消すこともできます。',
     startTitle: 'まず一件',
     startBody: '直前に使った分で構いません。五秒です。月はそこから形になります。',
+    watch: 'ガイドを開く',
+    lookTitle: '自分の色にする',
+    lookBody: '毎日開きたくなる明るさと色を選んでください。どちらもあとから設定で変えられます。',
+    sampleSalary: '給与',
+    sampleRent: '家賃',
+    samplePhone: '通信費',
+    sampleShop: 'コンビニ',
+    sampleFun: '娯楽',
   },
 
   recurring: {
@@ -219,8 +231,8 @@ const ja: MessageSchema = {
     paused: '停止中',
     empty: '固定項目はまだありません',
     emptyBody: '給与や家賃を登録すると、月の画面で待っています。',
-    pendingTitle: 'まだ記録していません',
-    pendingBody: 'この期間に属する固定項目が {count} 件あります。',
+    pendingTitle: '今月の固定項目',
+    pendingBody: 'まだ記録していない項目が {count} 件あります。',
     addSelected: '{count} 件を追加',
   },
 
@@ -239,13 +251,13 @@ const ja: MessageSchema = {
     title: '設定',
     appearance: '表示',
     theme: 'テーマ',
-    themeSystem: '端末に合わせる',
+    themeSystem: '自動',
     themeLight: 'ライト',
     themeDark: 'ダーク',
     material: '質感',
     materialQuiet: '標準',
     materialGlass: 'ガラス',
-    materialBrutal: 'ブルータル',
+    materialBrutal: '太枠',
     materialSoft: 'ソフト',
     language: '言語',
     languageHint: '選ばなければ端末の言語に従います。',
@@ -265,6 +277,8 @@ const ja: MessageSchema = {
     deleteAllTitle: 'すべて削除しますか',
     deleteAllBody: 'すべての記録とカテゴリが消えます。取り消せません。',
     deleteAllDone: '削除しました。まっさらな帳簿に戻っています。',
+    palette: 'カラーパレット',
+    help: 'ヘルプ',
   },
 
   profile: {
@@ -333,6 +347,8 @@ const ja: MessageSchema = {
     body: '記録は失われていません。もう一度試すか、別のタブへ移動してください。',
     retry: 'もう一度',
     reload: 'アプリを再読み込み',
+    loadTitle: '記録を読み込めませんでした',
+    loadBody: '記録は消えていません。接続を確認して、もう一度お試しください。',
   },
 
   notFound: {
@@ -343,7 +359,7 @@ const ja: MessageSchema = {
 
   install: {
     title: 'ホーム画面に追加',
-    body: 'アプリのように開き、接続がなくても動きます。',
+    body: '専用のアイコンから、アドレスバーなしでアプリのように開きます。',
     iosTitle: 'ホーム画面に追加',
     iosBody: '共有をタップし、「ホーム画面に追加」を選びます。',
     action: 'インストール',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 
 import { BaseButton, formatDate, fromDateKey, useDragScroll } from 'rei-kit'
 import { useMoney } from '@/features/profile/use-money'
@@ -22,6 +22,9 @@ const { format } = useMoney()
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const { didDrag } = useDragScroll(scroller)
 
+/** On a phone too narrow for twelve, the newest months are the ones in sight. */
+onMounted(() => scroller.value?.scrollTo({ left: scroller.value.scrollWidth }))
+
 /**
  * Both directions share one scale, or "in" and "out" would be drawn in
  * different units and the comparison the chart exists for would be a lie.
@@ -33,7 +36,7 @@ const peak = computed(() =>
 const bars = computed(() =>
   periods.map((period) => ({
     ...period,
-    label: formatDate(fromDateKey(period.period_start), { month: 'short' }),
+    label: formatDate(fromDateKey(period.period_start), { month: 'narrow' }),
     inHeight: Math.round((period.in_minor / peak.value) * 100),
     outHeight: Math.round((period.out_minor / peak.value) * 100),
   })),
@@ -50,7 +53,7 @@ function select(periodStart: string) {
 <template>
   <div class="flex flex-col gap-4">
     <div ref="scroller" class="no-scrollbar overflow-x-auto">
-      <ul class="flex min-w-full items-end gap-2 px-1">
+      <ul class="flex min-w-full items-end gap-0.5">
         <li
           v-for="bar in bars"
           :key="bar.period_start"
@@ -58,8 +61,8 @@ function select(periodStart: string) {
         >
           <BaseButton
             variant="unstyled"
-            class="group flex h-28 w-full min-w-8 items-end justify-center gap-0.5"
-            :aria-label="`${bar.label}: ${$t('month.in')} ${format(bar.in_minor)}, ${$t('month.out')} ${format(bar.out_minor)}`"
+            class="group flex h-28 w-full min-w-6 items-end justify-center gap-0.5"
+            :aria-label="`${formatDate(fromDateKey(bar.period_start), { month: 'long' })}: ${$t('month.in')} ${format(bar.in_minor)}, ${$t('month.out')} ${format(bar.out_minor)}`"
             @click="select(bar.period_start)"
           >
             <span
@@ -74,7 +77,11 @@ function select(periodStart: string) {
             />
           </BaseButton>
 
-          <span class="text-ink-soft text-[10px]">{{ bar.label }}</span>
+          <span
+            class="text-xs whitespace-nowrap"
+            :class="bar === bars.at(-1) ? 'text-ink font-semibold' : 'text-ink-soft'"
+            >{{ bar.label }}</span
+          >
         </li>
       </ul>
     </div>
@@ -83,13 +90,13 @@ function select(periodStart: string) {
     <table class="w-full text-left text-xs">
       <thead class="text-ink-soft">
         <tr>
-          <th scope="col" class="py-1 font-medium">{{ $t('insights.twelveMonths') }}</th>
+          <th scope="col" class="py-1 font-medium">{{ $t('nav.month') }}</th>
           <th scope="col" class="py-1 text-right font-medium">{{ $t('month.in') }}</th>
           <th scope="col" class="py-1 text-right font-medium">{{ $t('month.out') }}</th>
         </tr>
       </thead>
       <tbody class="divide-hair divide-y">
-        <tr v-for="bar in bars" :key="bar.period_start">
+        <tr v-for="bar in [...bars].reverse()" :key="bar.period_start">
           <th scope="row" class="text-ink py-1.5 font-normal">
             {{ formatDate(fromDateKey(bar.period_start), { month: 'short', year: 'numeric' }) }}
           </th>

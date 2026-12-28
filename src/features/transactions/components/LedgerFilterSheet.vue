@@ -126,7 +126,7 @@ function toggle(id: string, withChildren: boolean) {
 <template>
   <div class="flex flex-col gap-5">
     <section class="flex flex-col gap-2">
-      <h3 class="text-ink-soft text-xs font-medium">{{ $t('transaction.category') }}</h3>
+      <h3 class="text-ink-soft text-xs font-medium">{{ $t('ledger.direction') }}</h3>
       <SegmentedControl v-model="directionModel" :options="DIRECTION_OPTIONS" />
     </section>
 
@@ -146,7 +146,7 @@ function toggle(id: string, withChildren: boolean) {
         v-model="fromModel"
         type="date"
         size="sm"
-        class="flex-1"
+        class="min-w-0 flex-1"
         :label="$t('ledger.dateFrom')"
       />
 
@@ -154,13 +154,13 @@ function toggle(id: string, withChildren: boolean) {
         v-model="toModel"
         type="date"
         size="sm"
-        class="flex-1"
+        class="min-w-0 flex-1"
         :label="$t('ledger.dateTo')"
       />
     </section>
 
     <section class="flex flex-col gap-2">
-      <h3 class="text-ink-soft text-xs font-medium">{{ $t('ledger.anyCategory') }}</h3>
+      <h3 class="text-ink-soft text-xs font-medium">{{ $t('category.title') }}</h3>
 
       <div class="border-hair max-h-52 overflow-y-auto rounded-xl border">
         <ul class="divide-hair divide-y">

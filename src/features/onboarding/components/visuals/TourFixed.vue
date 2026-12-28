@@ -8,7 +8,7 @@ import { Check } from 'lucide-vue-next'
  * through a form, and a checklist that fills itself is the shortest way to
  * say it.
  */
-const ROWS = ['Salary', 'Rent', 'Phone'] as const
+const ROWS = ['sampleSalary', 'sampleRent', 'samplePhone'] as const
 </script>
 
 <template>
@@ -24,7 +24,7 @@ const ROWS = ['Salary', 'Rent', 'Phone'] as const
       >
         <Check class="size-3 stroke-[3]" />
       </span>
-      <span class="text-ink text-sm">{{ row }}</span>
+      <span class="text-ink text-sm">{{ $t(`onboarding.${row}`) }}</span>
     </div>
   </div>
 </template>

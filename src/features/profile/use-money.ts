@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 
 import { intlLocale } from '@/shared/i18n'
-import { formatMoney, formatSigned } from '@/shared/lib/money'
+import { formatMoney, formatPercent, formatSigned } from '@/shared/lib/money'
 import { useProfile } from './profile.queries'
 
 /**
@@ -27,6 +27,7 @@ export function useMoney() {
   return {
     currency,
     format: computed(() => (minor: number) => formatMoney(minor, currency.value, intlLocale.value)),
+    percent: computed(() => (value: number) => formatPercent(value, intlLocale.value)),
     signed: computed(
       () => (minor: number, direction: 'in' | 'out') =>
         formatSigned(minor, direction, currency.value, intlLocale.value),

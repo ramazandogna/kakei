@@ -16,7 +16,7 @@ import type { CategorySlice } from '../report.types'
  */
 const { slice } = defineProps<{ slice: CategorySlice }>()
 
-const { format } = useMoney()
+const { format, percent } = useMoney()
 
 const deltaMinor = computed(() => slice.currentMinor - slice.previousMinor)
 
@@ -24,11 +24,14 @@ const deltaPercent = computed(() =>
   slice.previousMinor > 0 ? Math.round((deltaMinor.value / slice.previousMinor) * 100) : null,
 )
 
+/** Under half a percent is no movement, and must not wear a warning colour. */
+const isSteady = computed(() => deltaMinor.value === 0 || deltaPercent.value === 0)
+
 /** Both columns share one scale, so the two bars are actually comparable. */
 const peak = computed(() => Math.max(1, slice.currentMinor, slice.previousMinor))
 
 const icon = computed(() => {
-  if (deltaMinor.value === 0) return Minus
+  if (isSteady.value) return Minus
 
   return deltaMinor.value > 0 ? ArrowUpRight : ArrowDownRight
 })
@@ -47,22 +50,18 @@ const icon = computed(() => {
       </h3>
 
       <span
-        class="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold"
+        class="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold"
         :class="
-          deltaMinor === 0
-            ? 'bg-muted text-ink-soft'
-            : deltaMinor > 0
-              ? 'bg-negative/10 text-negative'
-              : 'bg-positive/10 text-positive'
+          isSteady ? 'bg-muted text-ink-soft' : deltaMinor > 0 ? 'soft-negative' : 'soft-positive'
         "
       >
         <component :is="icon" class="size-3.5" aria-hidden="true" />
         <template v-if="deltaPercent === null">{{ $t('month.appeared') }}</template>
         <template v-else-if="deltaPercent > 0">
-          {{ $t('month.more', { percent: deltaPercent }) }}
+          {{ $t('month.more', { percent: percent(deltaPercent) }) }}
         </template>
         <template v-else-if="deltaPercent < 0">
-          {{ $t('month.less', { percent: Math.abs(deltaPercent) }) }}
+          {{ $t('month.less', { percent: percent(Math.abs(deltaPercent)) }) }}
         </template>
         <template v-else>{{ $t('month.steady') }}</template>
       </span>
@@ -72,12 +71,15 @@ const icon = computed(() => {
       <div class="flex flex-1 flex-col items-center gap-2">
         <div class="flex h-24 w-full items-end justify-center">
           <span
-            class="bg-muted w-10 rounded-t-md"
-            :style="{ height: `${Math.max(2, (slice.previousMinor / peak) * 100)}%` }"
+            class="w-10 rounded-t-md opacity-40"
+            :style="{
+              height: `${Math.max(2, (slice.previousMinor / peak) * 100)}%`,
+              backgroundColor: toneColor(slice.tone),
+            }"
             aria-hidden="true"
           />
         </div>
-        <span class="text-ink-soft text-[11px]">{{ $t('insights.lastPeriod') }}</span>
+        <span class="text-ink-soft text-xs">{{ $t('insights.lastPeriod') }}</span>
         <span class="tnum text-ink-soft text-xs">{{ format(slice.previousMinor) }}</span>
       </div>
 
@@ -92,13 +94,9 @@ const icon = computed(() => {
             aria-hidden="true"
           />
         </div>
-        <span class="text-ink text-[11px] font-medium">{{ $t('insights.thisPeriod') }}</span>
+        <span class="text-ink text-xs font-medium">{{ $t('insights.thisPeriod') }}</span>
         <span class="tnum text-ink text-sm font-semibold">{{ format(slice.currentMinor) }}</span>
       </div>
     </div>
-
-    <p class="text-ink-soft text-center text-xs">
-      {{ format(slice.previousMinor) }} → {{ format(slice.currentMinor) }}
-    </p>
   </BaseCard>
 </template>

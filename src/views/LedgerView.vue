@@ -18,6 +18,7 @@ import {
 import { useI18n } from 'vue-i18n'
 
 import LedgerFilterSheet from '@/features/transactions/components/LedgerFilterSheet.vue'
+import LoadError from '@/shared/ui/LoadError.vue'
 import TransactionForm from '@/features/transactions/components/TransactionForm.vue'
 import TransactionRow from '@/features/transactions/components/TransactionRow.vue'
 import { groupByDay, totals } from '@/features/transactions/group-by-day'
@@ -105,17 +106,36 @@ function dayDate(dateKey: string): string {
       </template>
     </PageHeader>
 
-    <!-- The running in/out for whatever the filters currently select. -->
-    <BaseCard as="section" padding="none" class="flex items-center gap-4 px-4 py-3">
+    <LoadError
+      v-if="query.isError.value && rows.length === 0"
+      :busy="query.isFetching.value"
+      @retry="query.refetch()"
+    />
+
+    <!-- The running in/out, and of what: an unnamed sum of the first page reads
+         as the month's total and is not. -->
+    <BaseCard
+      v-else-if="rows.length > 0"
+      as="section"
+      padding="none"
+      class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+    >
+      <p class="text-ink-soft w-full text-xs">
+        {{
+          $t(query.hasNextPage.value ? 'ledger.sumOfShown' : 'ledger.sumOfAll', {
+            count: rows.length,
+          })
+        }}
+      </p>
       <span class="flex flex-1 flex-col">
-        <span class="text-ink-soft text-[11px] font-medium">{{ $t('month.in') }}</span>
+        <span class="text-ink-soft text-xs font-medium">{{ $t('month.in') }}</span>
         <span class="tnum text-positive text-sm font-semibold">{{ format(loaded.inMinor) }}</span>
       </span>
 
       <span class="bg-hair h-8 w-px" aria-hidden="true" />
 
       <span class="flex flex-1 flex-col">
-        <span class="text-ink-soft text-[11px] font-medium">{{ $t('month.out') }}</span>
+        <span class="text-ink-soft text-xs font-medium">{{ $t('month.out') }}</span>
         <span class="tnum text-ink text-sm font-semibold">{{ format(loaded.outMinor) }}</span>
       </span>
     </BaseCard>
@@ -123,7 +143,7 @@ function dayDate(dateKey: string): string {
     <SkeletonList v-if="query.isPending.value" :rows="6" :label="$t('common.loading')" />
 
     <EmptyState
-      v-else-if="days.length === 0"
+      v-else-if="query.isSuccess.value && days.length === 0"
       :title="activeCount > 0 ? $t('ledger.emptyFiltered') : $t('ledger.empty')"
       :description="activeCount > 0 ? $t('ledger.emptyFilteredBody') : $t('ledger.emptyBody')"
     >
@@ -135,7 +155,7 @@ function dayDate(dateKey: string): string {
       </template>
     </EmptyState>
 
-    <template v-else>
+    <template v-else-if="days.length > 0">
       <section v-for="day in days" :key="day.dateKey" class="flex flex-col gap-1">
         <header class="flex items-baseline justify-between px-2">
           <h2 class="text-ink text-xs font-semibold">
@@ -143,7 +163,7 @@ function dayDate(dateKey: string): string {
             <span class="text-ink-soft font-normal">· {{ dayDate(day.dateKey) }}</span>
           </h2>
 
-          <span class="tnum text-ink-soft text-[11px]" :aria-label="$t('ledger.dayTotal')">
+          <span class="tnum text-ink-soft text-xs" :aria-label="$t('ledger.dayTotal')">
             <span v-if="day.inMinor > 0" class="text-positive">
               {{ signed(day.inMinor, 'in') }}
             </span>
@@ -214,6 +234,6 @@ function dayDate(dateKey: string): string {
 }
 
 .filter-badge {
-  @apply bg-primary text-on-primary absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full text-[10px] font-bold;
+  @apply bg-primary text-on-primary absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full text-xs font-bold;
 }
 </style>

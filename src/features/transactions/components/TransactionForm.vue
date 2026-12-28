@@ -247,9 +247,13 @@ async function confirmDelete() {
 
     <p v-if="serverError" role="alert" class="text-negative text-sm">{{ $t(serverError) }}</p>
 
-    <BaseButton type="submit" :loading="isSaving">
-      {{ isSaving ? $t('common.saving') : $t('common.save') }}
-    </BaseButton>
+    <!-- Always in sight: only the amount is required, so saving is one tap away
+         from the moment it is typed. -->
+    <div class="save-bar">
+      <BaseButton type="submit" class="w-full" :loading="isSaving">
+        {{ isSaving ? $t('common.saving') : $t('common.save') }}
+      </BaseButton>
+    </div>
 
     <!-- Editing only, and behind a second tap. Inline rather than a second
          sheet: a sheet on top of a sheet shares one focus trap, and closing the
@@ -290,6 +294,12 @@ async function confirmDelete() {
 
 <style scoped>
 @reference "@/assets/main.css";
+
+.save-bar {
+  @apply bg-surface sticky -bottom-6 z-10 -mx-1 px-1 pt-3 pb-6;
+  /* The sheet's own padding below, where the form would show through. */
+  box-shadow: 0 1.5rem 0 var(--color-surface);
+}
 
 .necessity {
   @apply flex-1 rounded-full border py-2.5 text-sm font-medium transition-colors;

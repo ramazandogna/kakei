@@ -95,6 +95,9 @@ const zh: MessageSchema = {
     emptyFiltered: '没有匹配的记录',
     emptyFilteredBody: '没有符合这些条件的记录。放宽或清除筛选。',
     dayTotal: '当日合计',
+    sumOfShown: '所列最近 {count} 笔的合计',
+    sumOfAll: '{count} 笔的合计',
+    direction: '收入或支出',
   },
 
   month: {
@@ -109,11 +112,11 @@ const zh: MessageSchema = {
     againstLastBody: '变化最大的几个分类。',
     recent: '最近的记录',
     seeAll: '查看全部',
-    more: '多了 {percent}%',
-    less: '少了 {percent}%',
+    more: '多了 {percent}',
+    less: '少了 {percent}',
     appeared: '本期新增',
     disappeared: '本期为零',
-    steady: '没有明显变化',
+    steady: '几乎没变',
     steadyBody: '每个分类都和上一期差不多。',
     empty: '本期没有记录',
     emptyBody: '记一笔，这个月的账就从这里开始。',
@@ -161,6 +164,7 @@ const zh: MessageSchema = {
     empty: '还没有分类',
     emptyBody: '添加一个，它会立刻出现在选择器里。',
     archiveHint: '可以撤销的是归档，删除不能。',
+    showAll: '全部分类',
   },
 
   onboarding: {
@@ -202,6 +206,14 @@ const zh: MessageSchema = {
       '每张表都有行级安全，每条策略都绑定到你的账号。不是 Kakei 帮你藏起别人的数据——是 Postgres 根本不会返回。你可以把全部数据导出为一个文件，也可以在设置里全部删除。',
     startTitle: '从一笔开始',
     startBody: '刚刚花的那笔就行。五秒钟，这个月会从那里自己长出来。',
+    watch: '打开导览',
+    lookTitle: '选成你喜欢的样子',
+    lookBody: '选一种你每天都想打开的明暗和配色。以后随时可以在设置里更改。',
+    sampleSalary: '工资',
+    sampleRent: '房租',
+    samplePhone: '话费',
+    sampleShop: '便利店',
+    sampleFun: '娱乐',
   },
 
   recurring: {
@@ -218,8 +230,8 @@ const zh: MessageSchema = {
     paused: '已暂停',
     empty: '还没有固定项',
     emptyBody: '添加工资或房租，它会在本月页面等你。',
-    pendingTitle: '尚未记录',
-    pendingBody: '本期有 {count} 笔固定项。',
+    pendingTitle: '本月固定项',
+    pendingBody: '还有 {count} 笔没有记入。',
     addSelected: '添加 {count} 笔',
   },
 
@@ -264,6 +276,8 @@ const zh: MessageSchema = {
     deleteAllTitle: '删除全部吗',
     deleteAllBody: '所有记录和分类都会消失，无法撤销。',
     deleteAllDone: '已删除，账本回到空白状态。',
+    palette: '配色',
+    help: '帮助',
   },
 
   profile: {
@@ -331,6 +345,8 @@ const zh: MessageSchema = {
     body: '没有丢失任何内容。重试一次，或切换到别的标签。',
     retry: '重试',
     reload: '重新加载应用',
+    loadTitle: '没能加载记录',
+    loadBody: '你的记录都还在。请检查网络后重试。',
   },
 
   notFound: {
@@ -341,7 +357,7 @@ const zh: MessageSchema = {
 
   install: {
     title: '添加到主屏幕',
-    body: '像应用一样打开，没有网络也能用。',
+    body: '有自己的图标，打开时没有地址栏，就像应用一样。',
     iosTitle: '添加到主屏幕',
     iosBody: '点“分享”，然后选“添加到主屏幕”。',
     action: '安装',

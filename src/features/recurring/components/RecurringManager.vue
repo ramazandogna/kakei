@@ -96,7 +96,7 @@ function toneFor(entry: RecurringEntry): string {
             variant="quiet"
             icon
             size="sm"
-            class="size-8 rounded-lg"
+            class="size-10 rounded-lg"
             :aria-label="$t('common.edit')"
             @click="openEdit(entry)"
           >
@@ -106,7 +106,7 @@ function toneFor(entry: RecurringEntry): string {
             variant="quiet"
             icon
             size="sm"
-            class="size-8 rounded-lg"
+            class="size-10 rounded-lg"
             :aria-label="$t('recurring.pause')"
             @click="archive.mutate(entry.id)"
           >
@@ -120,7 +120,7 @@ function toneFor(entry: RecurringEntry): string {
       v-if="active.length > 0"
       variant="ghost"
       size="sm"
-      class="self-start"
+      class="min-h-11 self-start"
       @click="openNew"
     >
       <Plus class="mr-1.5 inline size-4" aria-hidden="true" />
@@ -141,7 +141,7 @@ function toneFor(entry: RecurringEntry): string {
             variant="quiet"
             icon
             size="sm"
-            class="size-8 rounded-lg"
+            class="size-10 rounded-lg"
             :aria-label="$t('recurring.resume')"
             @click="unarchive.mutate(entry.id)"
           >

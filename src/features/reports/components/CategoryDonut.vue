@@ -3,6 +3,7 @@ import { BaseButton } from 'rei-kit'
 import { computed } from 'vue'
 
 import { toneColor } from '@/shared/lib/tones'
+import { useMoney } from '@/features/profile/use-money'
 import type { CategorySlice } from '../report.types'
 
 /**
@@ -21,6 +22,8 @@ const { slices, total } = defineProps<{
   /** Total for the direction, in minor units. Slices are shares of this. */
   total: number
 }>()
+
+const { percent } = useMoney()
 
 const emit = defineEmits<{ select: [id: string | null] }>()
 
@@ -99,8 +102,8 @@ const arcs = computed(() => {
             {{ slice.name ?? $t('transaction.uncategorised') }}
           </span>
 
-          <span class="tnum text-ink-soft w-10 shrink-0 text-right text-xs">
-            {{ slice.sharePercent }}%
+          <span class="tnum text-ink-soft w-8 shrink-0 text-right text-xs">
+            {{ percent(slice.sharePercent) }}
           </span>
 
           <span class="tnum text-ink w-24 shrink-0 text-right text-sm font-medium">
@@ -116,6 +119,6 @@ const arcs = computed(() => {
 @reference "@/assets/main.css";
 
 .legend-row {
-  @apply hover:bg-muted/50 flex w-full items-center gap-2 rounded-lg px-2 py-2 transition-colors;
+  @apply hover:bg-muted/50 flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 transition-colors;
 }
 </style>

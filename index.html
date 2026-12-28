@@ -57,6 +57,8 @@
             pref === 'dark' ||
             (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
+          var palette = localStorage.getItem('kakei-palette')
+          if (palette && palette !== 'rei') document.documentElement.dataset.palette = palette
         } catch (e) {
           /* storage blocked */
         }

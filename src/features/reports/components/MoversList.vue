@@ -17,7 +17,7 @@ defineProps<{ movers: CategoryMover[] }>()
 
 const emit = defineEmits<{ select: [id: string | null] }>()
 
-const { format } = useMoney()
+const { format, percent } = useMoney()
 </script>
 
 <template>
@@ -38,10 +38,8 @@ const { format } = useMoney()
         <!-- Spending less is the good outcome, so a fall is positive here even
              though the number went down. -->
         <span
-          class="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold"
-          :class="
-            mover.deltaMinor > 0 ? 'bg-negative/10 text-negative' : 'bg-positive/10 text-positive'
-          "
+          class="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold"
+          :class="mover.deltaMinor > 0 ? 'soft-negative' : 'soft-positive'"
         >
           <component
             :is="mover.deltaMinor > 0 ? ArrowUpRight : ArrowDownRight"
@@ -59,8 +57,8 @@ const { format } = useMoney()
           <template v-else>
             {{
               mover.deltaPercent > 0
-                ? $t('month.more', { percent: mover.deltaPercent })
-                : $t('month.less', { percent: Math.abs(mover.deltaPercent) })
+                ? $t('month.more', { percent: percent(mover.deltaPercent) })
+                : $t('month.less', { percent: percent(Math.abs(mover.deltaPercent)) })
             }}
           </template>
         </span>

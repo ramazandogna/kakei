@@ -61,7 +61,7 @@ const en = {
   },
 
   transaction: {
-    new: 'Add money',
+    new: 'Add entry',
     newSubtitle: 'Amount first. Everything else can wait.',
     edit: 'Edit entry',
     editSubtitle: 'Change anything, or delete it.',
@@ -91,7 +91,7 @@ const en = {
     anyDirection: 'Both',
     anyCategory: 'Any category',
     anyNecessity: 'Either',
-    activeFilters: '{count} filters on',
+    activeFilters: '{count} filter on | {count} filters on',
     clearFilters: 'Clear filters',
     loadMore: 'Load more',
     empty: 'Nothing here yet',
@@ -99,6 +99,9 @@ const en = {
     emptyFiltered: 'Nothing matches',
     emptyFilteredBody: 'No entry fits these filters. Widen them, or clear them.',
     dayTotal: 'Day total',
+    sumOfShown: 'Total of the latest {count} entries listed',
+    sumOfAll: 'Total of {count} entry | Total of {count} entries',
+    direction: 'In or out',
   },
 
   month: {
@@ -113,15 +116,16 @@ const en = {
     againstLastBody: 'The categories that moved most.',
     recent: 'Latest entries',
     seeAll: 'See all',
-    more: '{percent}% more',
-    less: '{percent}% less',
+    more: '{percent} more',
+    less: '{percent} less',
     appeared: 'New this period',
     disappeared: 'Gone this period',
-    steady: 'Nothing moved much',
+    steady: 'About the same',
     steadyBody: 'Every category landed close to where it was last period.',
     empty: 'No money this period',
     emptyBody: 'Add an entry and the reckoning starts here.',
-    unmarked: '{count} expenses have no need or want mark.',
+    unmarked:
+      '{count} expense has no need or want mark. | {count} expenses have no need or want mark.',
   },
 
   insights: {
@@ -161,10 +165,11 @@ const en = {
     archivedBody: 'Out of the pickers, still on every entry that used it.',
     deleteTitle: 'Delete {name}?',
     deleteBody: 'Anything filed under it is deleted too. The money stays, without a category.',
-    deleteWithCount: '{count} entries lose their category.',
+    deleteWithCount: '{count} entry loses its category. | {count} entries lose their category.',
     empty: 'No categories yet',
     emptyBody: 'Add one and it appears in the picker straight away.',
     archiveHint: 'Archiving is the reversible one. Delete is not.',
+    showAll: 'All categories',
   },
 
   onboarding: {
@@ -173,7 +178,7 @@ const en = {
     start: 'Add your first',
     progress: '{current} / {total}',
     guide: 'Take the tour',
-    guideHint: 'A minute — what an entry costs you, and what the month does with it.',
+    guideHint: 'Meet Kakei in a minute.',
     coverTitle: '家計 means household accounts',
     coverBody:
       'Not budgets, not spreadsheets, not discipline. Just what came in, what went out, and where it went — written down as it happens. Give this a minute and it will show you why that turns out to be enough.',
@@ -184,29 +189,38 @@ const en = {
       'The sheet opens on the number pad. Category, merchant, note and date are all optional and all collapsed, because an entry you can finish at the till is an entry you actually make. The rest can be filled in later from the Ledger, and usually is.',
     smallValue: '¥249,600',
     smallLabel: 'a year, at ¥1,200 four times a week',
-    smallRange: 'the rent you notice is often the smaller number',
+    smallRange: 'money nobody remembers, still adding up',
     smallNote: 'Arithmetic, not a study: 1,200 × 4 × 52 = 249,600.',
     smallTitle: 'The small ones are the whole story',
     smallBody:
       'Nobody forgets the rent. What escapes is the run of amounts too small to think about, which is exactly why they need writing down rather than remembering.',
     necessityTitle: 'Needed, or wanted?',
     necessityBody:
-      'One mark, two chips, and it is skippable. It is also the only thing in the app that turns a column of numbers into a judgement you can act on — the month tells you how much of what you spent you would spend again.',
+      'One tap beside an expense, and you can skip it. Later, narrow the Ledger to what you wanted and decide for yourself what you would buy again.',
     reckoningTitle: 'The month is the point',
     reckoningBody:
-      'In, out, net, and where the out went. One screen, one round trip, computed in the database rather than assembled in your phone. Tap a slice and the Ledger opens already filtered to it.',
+      'What came in, what went out, what was left, and where it went. Tap a category and the Ledger opens on just those entries.',
     againstTitle: 'Against last month',
     againstBody:
       'This is the sentence the app exists to print. Not what you spent — whether it moved, which way, and by how much. Spending less is the good outcome, so a fall is green even though the number went down.',
     fixedTitle: 'Set the fixed ones once',
     fixedBody:
       'Salary, rent, the phone bill: the same amount every month. Set each up once and the Month screen offers them, ticked, as one tap. Nothing is posted without you — a month that went differently is still yours to correct.',
-    privacyTitle: 'The database refuses, not the app',
+    privacyTitle: 'Your entries open only to you',
     privacyBody:
-      "Every table has row-level security, and every policy is scoped to your account. It is not that Kakei hides other people's rows from you — Postgres will not return them. You can export everything as one file, or delete all of it, from Settings.",
+      'The rule is in the database itself, not only in the app. You can download everything as one file, or delete it, from Settings.',
     startTitle: 'Start with one',
     startBody:
       'Whatever you spent last. It takes five seconds, and the month builds itself from there.',
+    watch: 'Open the tour',
+    lookTitle: 'Make it yours',
+    lookBody:
+      'Pick the light and the colours you will want to open every day. Both can be changed later in Settings.',
+    sampleSalary: 'Salary',
+    sampleRent: 'Rent',
+    samplePhone: 'Phone',
+    sampleShop: 'Konbini',
+    sampleFun: 'Fun',
   },
 
   recurring: {
@@ -224,9 +238,10 @@ const en = {
     paused: 'Paused',
     empty: 'Nothing fixed yet',
     emptyBody: 'Add your salary or your rent and it will be waiting on the Month screen.',
-    pendingTitle: 'Not recorded yet',
-    pendingBody: '{count} fixed entries belong in this period.',
-    addSelected: 'Add {count} entries',
+    pendingTitle: 'This month’s fixed entries',
+    pendingBody:
+      '{count} entry is not in the ledger yet. | {count} entries are not in the ledger yet.',
+    addSelected: 'Add {count} entry | Add {count} entries',
   },
 
   tone: {
@@ -270,6 +285,8 @@ const en = {
     deleteAllTitle: 'Delete everything?',
     deleteAllBody: 'Every entry and every category goes. This cannot be undone.',
     deleteAllDone: 'Deleted. The app is back to a blank ledger.',
+    palette: 'Palette',
+    help: 'Help',
   },
 
   profile: {
@@ -337,6 +354,8 @@ const en = {
     body: 'Nothing was lost. Try again, or move to another tab.',
     retry: 'Try again',
     reload: 'Reload the app',
+    loadTitle: 'Your entries did not load',
+    loadBody: 'They are safe where they were. Check your connection and try again.',
   },
 
   notFound: {
@@ -347,7 +366,7 @@ const en = {
 
   install: {
     title: 'Add to your Home Screen',
-    body: 'It opens like an app and works without a connection.',
+    body: 'It gets its own icon and opens without an address bar, like an app.',
     iosTitle: 'Add to your Home Screen',
     iosBody: 'Tap Share, then "Add to Home Screen".',
     action: 'Install',
