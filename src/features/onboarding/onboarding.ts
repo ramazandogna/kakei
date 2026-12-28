@@ -3,6 +3,7 @@ import type { Component } from 'vue'
 
 import TourDonut from './components/visuals/TourDonut.vue'
 import TourFixed from './components/visuals/TourFixed.vue'
+import TourLook from './components/visuals/TourLook.vue'
 import TourMovers from './components/visuals/TourMovers.vue'
 import TourNecessity from './components/visuals/TourNecessity.vue'
 import TourPrivacy from './components/visuals/TourPrivacy.vue'
@@ -60,6 +61,7 @@ export const ONBOARDING_STEPS: readonly [OnboardingStep, ...OnboardingStep[]] = 
   { key: 'against', accent: 'midori', visual: TourMovers },
   { key: 'fixed', accent: 'wakanae', visual: TourFixed },
   { key: 'privacy', accent: 'fukami', visual: TourPrivacy },
+  { key: 'look', accent: 'fukami', visual: TourLook },
   { key: 'start', accent: 'midori', variant: 'cover' },
 ]
 
@@ -67,7 +69,7 @@ export const ONBOARDING_STEPS: readonly [OnboardingStep, ...OnboardingStep[]] = 
  * Versioned on purpose: bumping it re-shows the guide to everyone, which is the
  * only sane way to introduce a screen that did not exist when they first ran it.
  */
-const STORAGE_KEY = 'kakei-onboarding-v1'
+const STORAGE_KEY = 'kakei-onboarding-v2'
 
 function hasSeen(): boolean {
   try {

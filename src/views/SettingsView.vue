@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 
 import { BaseButton, PageHeader, SettingsGroup, SettingsRow } from 'rei-kit'
@@ -14,6 +15,12 @@ import DataSection from '@/features/profile/components/DataSection.vue'
 import ProfileSettings from '@/features/profile/components/ProfileSettings.vue'
 
 const router = useRouter()
+const route = useRoute()
+
+/** Profile links straight to the categories, which are far down this page. */
+onMounted(() => {
+  if (route.hash === '#categories') document.querySelector(route.hash)?.scrollIntoView()
+})
 const tour = useOnboarding()
 </script>
 
@@ -34,7 +41,7 @@ const tour = useOnboarding()
 
     <ProfileSettings />
 
-    <section class="flex flex-col gap-2">
+    <section id="categories" class="flex flex-col gap-2">
       <h2 class="text-ink-soft px-1 text-xs font-semibold tracking-wide uppercase">
         {{ $t('category.title') }}
       </h2>
@@ -51,15 +58,20 @@ const tour = useOnboarding()
       <RecurringManager />
     </section>
 
-    <SettingsGroup :title="$t('onboarding.guide')">
+    <SettingsGroup :title="$t('settings.help')">
       <SettingsRow
         :label="$t('onboarding.guide')"
         :description="$t('onboarding.guideHint')"
         :icon="GraduationCap"
         stacked
       >
-        <BaseButton variant="ghost" size="sm" class="self-start" @click="tour.restart()">
-          {{ $t('onboarding.guide') }}
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          class="min-h-11 self-start"
+          @click="tour.restart()"
+        >
+          {{ $t('onboarding.watch') }}
         </BaseButton>
       </SettingsRow>
     </SettingsGroup>

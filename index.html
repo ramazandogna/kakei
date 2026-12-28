@@ -27,13 +27,13 @@
          back to root-relative paths, which most crawlers still follow. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kakei" />
-    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:url" content="%SITE_URL%/app/" />
     <meta property="og:title" content="Kakei — money tracker" />
     <meta
       property="og:description"
       content="What came in, what went out, and where it went."
     />
-    <meta property="og:image" content="%SITE_URL%/og.png" />
+    <meta property="og:image" content="%SITE_URL%/app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -47,7 +47,7 @@
       name="twitter:description"
       content="What came in, what went out, and where it went."
     />
-    <meta name="twitter:image" content="%SITE_URL%/og.png" />
+    <meta name="twitter:image" content="%SITE_URL%/app/og.png" />
     <script>
       // Runs before the bundle: a dark-theme user must not see a white flash.
       ;(function () {
@@ -57,6 +57,8 @@
             pref === 'dark' ||
             (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
+          var palette = localStorage.getItem('kakei-palette')
+          if (palette && palette !== 'rei') document.documentElement.dataset.palette = palette
         } catch (e) {
           /* storage blocked */
         }

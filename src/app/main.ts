@@ -9,7 +9,13 @@ import App from './App.vue'
 import router from './router/router.ts'
 import { useAuthStore } from '@/features/auth/auth.store'
 import { i18n, loadActiveLocale } from '@/shared/i18n'
-import { setMaterialStorageKey, setThemeStorageKey, useMaterial } from 'rei-kit'
+import {
+  setMaterialStorageKey,
+  setPaletteStorageKey,
+  setThemeStorageKey,
+  useMaterial,
+  usePalette,
+} from 'rei-kit'
 // Side-effect import: registers the beforeinstallprompt listener before Vue
 // mounts, because the event fires once and early.
 
@@ -21,6 +27,8 @@ setMaterialStorageKey('kakei-material')
 // Applied here rather than in Settings, so the choice holds on every screen
 // from the first paint, not only after Settings has been opened.
 useMaterial()
+setPaletteStorageKey('kakei-palette')
+usePalette()
 
 /* Before Vue mounts: `beforeinstallprompt` fires once and early, so a listener
    attached when a component mounts has usually already missed it. */

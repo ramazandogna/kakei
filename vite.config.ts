@@ -8,6 +8,9 @@ import { assertPublishableKey } from './src/shared/lib/api-key.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The app lives under /app/. The root of the domain belongs to the landing
+  // site, so nothing here may assume it is served from "/".
+  base: '/app/',
   plugins: [
     /**
      * Refuse to build a bundle that carries a secret key.
@@ -33,7 +36,7 @@ export default defineConfig({
      * Absolute URLs for the social card.
      *
      * Open Graph asks for absolute URLs, but the app never hardcodes its own
-     * origin anywhere else -- auth uses `window.location.origin` -- so the
+     * origin anywhere else -- auth uses `window.location` -- so the
      * origin arrives as build-time configuration, and an unset variable
      * degrades to a root-relative path rather than leaving a broken
      * placeholder in the markup.
@@ -56,6 +59,9 @@ export default defineConfig({
       strategies: 'generateSW',
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'],
       manifest: {
+        // The identity every copy installed before the move already has. Without
+        // it the browser derives one from start_url and treats this as a new app.
+        id: '/',
         name: 'Kakei — money tracker',
         short_name: 'Kakei',
         description: 'What came in, what went out, and where it went.',
@@ -64,8 +70,8 @@ export default defineConfig({
         background_color: '#F1F7F3',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: '/app/',
+        scope: '/app/',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
@@ -124,6 +130,8 @@ export default defineConfig({
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
   build: {
+    // dist/ is the whole site; the app is one folder of it.
+    outDir: 'dist/app',
     rollupOptions: {
       output: {
         /**

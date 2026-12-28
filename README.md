@@ -8,7 +8,9 @@
   and everything you type is there to make it possible.</p>
 
   <p>
-    <a href="https://kakei-money.vercel.app"><strong>Open the app →</strong></a>
+    <a href="https://kakei-money.vercel.app/app/"><strong>Open the app →</strong></a>
+    ·
+    <a href="https://kakei-money.vercel.app/en">What it does</a>
   </p>
 
   <p>
@@ -49,7 +51,11 @@ Available in **English, Turkish, Japanese and Chinese**, with light and dark
 themes, five currencies, and a configurable month start day for anyone
 budgeting from payday rather than the 1st.
 
-It installs to the Home Screen and works offline for reading.
+Ten palettes from rei-kit, light and dark, next to Kakei's own colours.
+
+It installs to the Home Screen and works offline for reading: the entries last
+seen stay on the device, also after the app was closed, and signing out removes
+them. Adding an entry needs a connection.
 
 ## Running it
 
@@ -81,8 +87,30 @@ migrations in [`supabase/migrations/`](supabase/migrations), in order.
 | `pnpm check`     | Everything CI runs: format, lint, types, tests, build |
 | `pnpm test:unit` | Vitest, watch mode                                    |
 | `pnpm lint`      | oxlint + ESLint, with `--fix`                         |
+| `pnpm dev:site`  | Dev server of the landing site                        |
+| `pnpm site:screens` | Take the app's screens for the landing site again  |
 | `pnpm check:env` | Check the Supabase URL and key before deploying them  |
 | `pnpm types:db`  | Regenerate `database.types.ts` from the live schema   |
+
+## Where it is served
+
+The app lives under **`/app/`**. The root of the domain is the landing site, in
+Turkish at `/` and in English at `/en`: a second, small Vue app in
+[`site/`](site), prerendered with [vite-ssg](https://github.com/antfu-collective/vite-ssg)
+and coloured by rei-kit's palettes. `pnpm build` writes the site to `dist/` and
+then the app to `dist/app/`. The two share their storage keys, so a palette or a
+theme chosen on the site is there in the app as well.
+
+The phones on the landing site are the app's own markup and styles, not
+pictures, so they follow the palette and theme of the page. They are taken with
+`pnpm site:screens`, from an invented year; run it after the app's look has
+changed.
+
+`site/public/sw.js` moves browsers that installed Kakei at the root over to the
+new address and then removes itself, so it has to stay.
+
+Supabase needs `<origin>/app/` listed under Authentication → URL Configuration →
+Redirect URLs, or Google sign-in returns to the root instead.
 
 ## How it is put together
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CalendarCog, Coins, Palette, Layers } from 'lucide-vue-next'
+import { CalendarCog, Coins, Layers, Palette, SunMoon } from 'lucide-vue-next'
 
 import {
   BaseSelect,
@@ -9,12 +9,13 @@ import {
   SettingsRow,
   MATERIALS,
   useMaterial,
-  useTheme,
 } from 'rei-kit'
-import type { Material, ThemePreference } from 'rei-kit'
+import type { Material } from 'rei-kit'
 import { useI18n } from 'vue-i18n'
 
 import LanguagePicker from './LanguagePicker.vue'
+import PalettePicker from './PalettePicker.vue'
+import ThemePicker from './ThemePicker.vue'
 import { useProfile, useUpdateProfile } from '../profile.queries'
 import { SUPPORTED_CURRENCIES } from '@/shared/lib/money'
 
@@ -22,14 +23,7 @@ const { t } = useI18n()
 
 const { data: profile } = useProfile()
 const update = useUpdateProfile()
-const theme = useTheme()
 const material = useMaterial()
-
-const THEME_OPTIONS = computed(() => [
-  { value: 'system' as ThemePreference, label: t('settings.themeSystem') },
-  { value: 'light' as ThemePreference, label: t('settings.themeLight') },
-  { value: 'dark' as ThemePreference, label: t('settings.themeDark') },
-])
 
 /* rei-kit's materials. Stored on the device rather than the profile: how the
    app looks on this phone is not a fact about the account. */
@@ -56,18 +50,6 @@ const MONTH_START_SELECT_OPTIONS = computed(() =>
   })),
 )
 
-/**
- * The theme is written to two places: the local singleton so the change is
- * instant, and the profile row so the next device agrees.
- */
-const themeModel = computed<ThemePreference>({
-  get: () => theme.value,
-  set: (next) => {
-    theme.value = next
-    update.mutate({ theme: next })
-  },
-})
-
 // `?? 'JPY'` rather than a blank control: the row may still be loading, and an
 // unselected segmented control looks broken.
 const currencyModel = computed<string>({
@@ -84,8 +66,11 @@ const monthStartModel = computed<number>({
 <template>
   <div class="flex flex-col gap-6">
     <SettingsGroup :title="$t('settings.appearance')">
-      <SettingsRow :label="$t('settings.theme')" :icon="Palette" stacked>
-        <SegmentedControl v-model="themeModel" :options="THEME_OPTIONS" />
+      <SettingsRow :label="$t('settings.theme')" :icon="SunMoon" stacked>
+        <ThemePicker />
+      </SettingsRow>
+      <SettingsRow :label="$t('settings.palette')" :icon="Palette" stacked>
+        <PalettePicker />
       </SettingsRow>
       <SettingsRow :label="$t('settings.material')" :icon="Layers" stacked>
         <SegmentedControl v-model="material" :options="MATERIAL_OPTIONS" />

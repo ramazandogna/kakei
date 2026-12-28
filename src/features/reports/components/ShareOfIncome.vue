@@ -20,7 +20,7 @@ const { slices, incomeMinor } = defineProps<{
   incomeMinor: number
 }>()
 
-const { format } = useMoney()
+const { format, percent } = useMoney()
 
 const rows = computed(() =>
   slices
@@ -44,9 +44,9 @@ const keptPercent = computed(() => share(Math.max(0, keptMinor.value), incomeMin
             {{ row.name ?? $t('transaction.uncategorised') }}
           </span>
           <span class="tnum text-ink-soft text-xs">{{ format(row.currentMinor) }}</span>
-          <span class="tnum text-ink w-10 text-right text-sm font-semibold"
-            >{{ row.percent }}%</span
-          >
+          <span class="tnum text-ink w-10 text-right text-sm font-semibold">{{
+            percent(row.percent)
+          }}</span>
         </div>
 
         <div class="bg-muted h-1.5 w-full overflow-hidden rounded-full" aria-hidden="true">
@@ -64,12 +64,12 @@ const keptPercent = computed(() => share(Math.max(0, keptMinor.value), incomeMin
     <div class="border-hair flex items-baseline justify-between border-t pt-3">
       <span class="flex flex-col">
         <span class="text-ink text-sm font-semibold">{{ $t('insights.kept') }}</span>
-        <span class="text-ink-soft text-[11px]">{{ $t('insights.keptBody') }}</span>
+        <span class="text-ink-soft text-xs">{{ $t('insights.keptBody') }}</span>
       </span>
 
       <span v-if="keptMinor >= 0" class="flex items-baseline gap-2">
         <span class="tnum text-ink-soft text-xs">{{ format(keptMinor) }}</span>
-        <span class="tnum text-positive text-sm font-bold">{{ keptPercent }}%</span>
+        <span class="tnum text-positive text-sm font-bold">{{ percent(keptPercent) }}</span>
       </span>
 
       <span v-else class="text-negative text-xs font-medium">{{ $t('insights.overspent') }}</span>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { Plus } from 'lucide-vue-next'
 
@@ -43,12 +44,14 @@ watch(tour.isOpen, (open) => {
   if (open) tourMounted.value = true
 })
 
-/** Adding money is reachable from every screen, not just the Ledger. */
+const route = useRoute()
+
+/** Recording is reachable from every tab. Settings is for something else, and there it covered the controls. */
 const createOpen = ref(false)
 </script>
 
 <template>
-  <div class="app-layout global-wrapper">
+  <div class="app-layout global-wrapper" :class="{ 'has-add': route.meta.tab }">
     <AppTopBar />
 
     <AppNavbar />
@@ -62,7 +65,7 @@ const createOpen = ref(false)
       <slot />
     </main>
 
-    <FabButton :label="$t('transaction.new')" @click="createOpen = true">
+    <FabButton v-if="route.meta.tab" :label="$t('transaction.new')" @click="createOpen = true">
       <Plus />
     </FabButton>
 
@@ -104,5 +107,56 @@ const createOpen = ref(false)
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Adding sits beside the tabs, on their line. Above them it covered the amounts,
+   which live at the right edge of every row. */
+.has-add :deep(.tab-bar) {
+  padding-right: 5.25rem;
+}
+
+.has-add :deep(.rk-fab-slot) {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.has-add :deep(.rk-fab) {
+  height: 4rem;
+  width: 4rem;
+  justify-content: center;
+  padding: 0;
+  box-shadow: var(--shadow-raised);
+}
+
+.has-add :deep(.rk-fab-icon svg) {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.has-add :deep(.rk-fab-label) {
+  @apply sr-only;
+}
+
+/* The rows end before the bar instead of showing through its labels. */
+.app-layout :deep(.tab-bar-inner) {
+  background-color: color-mix(in oklab, var(--color-surface) 97%, transparent);
+}
+
+.page-content::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--color-surface) 45%, transparent);
+  pointer-events: none;
+}
+
+/* The notice takes its own line; it used to lie on the name of the month. */
+.app-layout :deep(.rk-offline-banner) {
+  position: static;
+  flex: none;
+  max-width: 328px;
+  transform: none;
+  /* White by day, ink at night: the kit's ink on amber measured about 3:1. */
+  color: var(--color-on-warning);
 }
 </style>

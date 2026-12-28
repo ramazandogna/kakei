@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ArrowDownRight, ArrowUpRight } from 'lucide-vue-next'
 
+import { intlLocale } from '@/shared/i18n'
+import { formatMoney, formatPercent } from '@/shared/lib/money'
+
 /**
  * The sentence the Month screen exists to print.
  *
@@ -10,15 +13,17 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-vue-next'
  */
 const MOVERS = [
   {
-    name: 'Konbini',
-    from: '¥10,000',
-    to: '¥8,000',
-    delta: '20%',
+    name: 'sampleShop',
+    from: 10000,
+    to: 8000,
+    percent: 20,
     down: true,
     tone: 'bg-tone-clay',
   },
-  { name: 'Fun', from: '¥4,000', to: '¥7,200', delta: '80%', down: false, tone: 'bg-tone-indigo' },
+  { name: 'sampleFun', from: 4000, to: 7200, percent: 80, down: false, tone: 'bg-tone-rose' },
 ] as const
+
+const yen = (amount: number) => formatMoney(amount, 'JPY', intlLocale.value)
 </script>
 
 <template>
@@ -32,18 +37,22 @@ const MOVERS = [
       <span class="size-2.5 shrink-0 rounded-full" :class="mover.tone" />
 
       <span class="min-w-0 flex-1">
-        <span class="text-ink block text-sm font-medium">{{ mover.name }}</span>
+        <span class="text-ink block text-sm font-medium">{{ $t(`onboarding.${mover.name}`) }}</span>
         <span class="text-ink-soft block text-xs tabular-nums">
-          {{ mover.from }} → {{ mover.to }}
+          {{ yen(mover.from) }} → {{ yen(mover.to) }}
         </span>
       </span>
 
       <span
-        class="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold"
-        :class="mover.down ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative'"
+        class="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold"
+        :class="mover.down ? 'soft-positive' : 'soft-negative'"
       >
         <component :is="mover.down ? ArrowDownRight : ArrowUpRight" class="size-3.5" />
-        {{ mover.delta }}
+        {{
+          $t(mover.down ? 'month.less' : 'month.more', {
+            percent: formatPercent(mover.percent, intlLocale),
+          })
+        }}
       </span>
     </div>
   </div>

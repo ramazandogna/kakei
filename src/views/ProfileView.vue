@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { LogOut, Settings, UserRound } from 'lucide-vue-next'
+import { LogOut, UserRound } from 'lucide-vue-next'
 
 import {
   BaseButton,
@@ -19,6 +19,7 @@ import { useAuthStore } from '@/features/auth/auth.store'
 import { useCategories } from '@/features/categories/categories.queries'
 import { useTransactionCount } from '@/features/transactions/transactions.queries'
 import { useProfile, useUpdateProfile } from '@/features/profile/profile.queries'
+import { reportFailed } from '@/shared/lib/report'
 import InstallPrompt from '@/features/pwa/components/InstallPrompt.vue'
 
 const auth = useAuthStore()
@@ -63,7 +64,12 @@ const memberSince = computed(() => {
 })
 
 async function logout() {
-  await auth.signOut()
+  try {
+    await auth.signOut()
+  } catch {
+    // Offline, most likely: say so, or it looks as if the button did nothing.
+    return reportFailed()
+  }
   await router.push('/login')
 }
 </script>
@@ -71,15 +77,6 @@ async function logout() {
 <template>
   <div class="flex w-full flex-col gap-6">
     <PageHeader :title="$t('profile.title')">
-      <template #left>
-        <RouterLink
-          to="/settings"
-          class="text-ink-soft hover:text-ink hover:bg-muted flex size-10 items-center justify-center rounded-full transition-colors active:scale-90"
-          :aria-label="$t('settings.title')"
-        >
-          <Settings class="size-5" />
-        </RouterLink>
-      </template>
       <template #right>
         <BaseButton
           variant="destructive"
@@ -146,7 +143,7 @@ async function logout() {
         :label="$t('category.manage')"
         :description="$t('category.manageBody')"
         interactive
-        @click="router.push('/settings')"
+        @click="router.push('/settings#categories')"
       />
     </SettingsGroup>
   </div>

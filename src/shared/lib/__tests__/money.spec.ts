@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatMoney, formatSigned, minorDigits, parseAmount, share } from '../money'
+import { formatMoney, formatPercent, formatSigned, minorDigits, parseAmount, share } from '../money'
 
 /**
  * Money is where a rounding error becomes a wrong total, so every edge of the
@@ -110,5 +110,12 @@ describe('share', () => {
   it('answers 0 rather than NaN for an empty period', () => {
     expect(share(2500, 0)).toBe(0)
     expect(share(0, 0)).toBe(0)
+  })
+})
+
+describe('formatPercent', () => {
+  it('puts the sign where the language does', () => {
+    expect(formatPercent(20, 'tr-TR')).toBe('%20')
+    expect(formatPercent(20, 'en-GB')).toBe('20%')
   })
 })

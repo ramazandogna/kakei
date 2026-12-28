@@ -59,12 +59,8 @@ const subtitle = computed(() => {
 
       <span
         v-if="transaction.necessity"
-        class="rounded-full px-1.5 py-px text-[10px] font-medium"
-        :class="
-          transaction.necessity === 'need'
-            ? 'bg-positive/10 text-positive'
-            : 'bg-warning/10 text-warning'
-        "
+        class="rounded-full px-1.5 py-px text-xs font-medium"
+        :class="transaction.necessity === 'need' ? 'soft-positive' : 'soft-warning'"
       >
         {{ transaction.necessity === 'need' ? $t('necessity.need') : $t('necessity.want') }}
       </span>

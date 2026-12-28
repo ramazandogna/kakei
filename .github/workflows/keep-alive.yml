@@ -18,11 +18,11 @@ jobs:
       - name: Check the secrets exist
         id: guard
         env:
-          URL: ${{ secrets.SUPABASE_URL }}
-          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           if [ -z "$URL" ] || [ -z "$KEY" ]; then
-            echo "::warning::SUPABASE_URL or SUPABASE_ANON_KEY is not set — skipping."
+            echo "::warning::VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not set — skipping."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -31,8 +31,8 @@ jobs:
       - name: Ping
         if: steps.guard.outputs.ready == 'true'
         env:
-          URL: ${{ secrets.SUPABASE_URL }}
-          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           # RLS means an anonymous read returns an empty array; the point is the
           # request reaching Postgres, not what comes back. --fail-with-body

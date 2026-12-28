@@ -3,11 +3,21 @@ import { computed, shallowRef, ref } from 'vue'
 
 import { setRememberMe, supabase } from '@/shared/lib/supabase'
 
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { User } from '@supabase/supabase-js'
 
+import { forgetKept, keepEntries, readKept, restoreKept } from '@/app/providers/kept-entries'
 import { queryClient } from '@/app/providers/query'
 import { activeLocale } from '@/shared/i18n'
 import { clearOAuthReturn, readOAuthReturn } from './oauth-return'
+
+/**
+ * Where Supabase sends the browser back to: the app, not the domain's root.
+ *
+ * Has to be listed under Redirect URLs in the Supabase dashboard; an unlisted
+ * address silently falls back to the project's Site URL.
+ */
+const appUrl = () => new URL(import.meta.env.BASE_URL, window.location.origin).href
 
 export const useAuthStore = defineStore('auth', () => {
   const user = shallowRef<User | null>(null)
@@ -26,6 +36,30 @@ export const useAuthStore = defineStore('auth', () => {
 
   let initialized = false
 
+  /**
+   * Who is signed in, also when there is no connection to ask.
+   *
+   * An access token lives an hour, and renewing one offline fails only after
+   * half a minute of retries. The session itself is still good, so offline the
+   * account is taken from the entries kept on the device.
+   */
+  async function currentUser(): Promise<User | null> {
+    const kept = readKept()
+    if (kept && !navigator.onLine) return kept.user
+
+    const { data, error } = await supabase.auth.getSession()
+    if (error && kept && isAuthRetryableFetchError(error)) return kept.user
+    if (error) throw error
+
+    return data.session?.user ?? null
+  }
+
+  /** One account's entries, off the screen and off the device. */
+  function forgetEntries() {
+    queryClient.clear()
+    forgetKept()
+  }
+
   async function init() {
     if (initialized) return
     initialized = true
@@ -35,9 +69,7 @@ export const useAuthStore = defineStore('auth', () => {
     const returned = readOAuthReturn()
 
     try {
-      const { data, error } = await supabase.auth.getSession()
-      if (error) throw error
-      user.value = data.session?.user ?? null
+      user.value = await currentUser()
 
       if (returned.kind !== 'none' && user.value === null) {
         oauthError.value =
@@ -46,7 +78,15 @@ export const useAuthStore = defineStore('auth', () => {
             : 'authError.oauthFailed'
       }
 
-      supabase.auth.onAuthStateChange((_event, session) => {
+      if (user.value) restoreKept(user.value.id)
+      keepEntries(() => user.value)
+
+      supabase.auth.onAuthStateChange((event, session) => {
+        // An expired token that cannot be renewed yet also reports no session.
+        // Only a real sign-out, here or in another tab, ends one.
+        if (!session && event !== 'SIGNED_OUT') return
+        if (user.value && user.value.id !== session?.user.id) forgetEntries()
+
         user.value = session?.user ?? null
         if (session) oauthError.value = ''
       })
@@ -73,7 +113,7 @@ export const useAuthStore = defineStore('auth', () => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { locale: activeLocale.value } },
+      options: { data: { locale: activeLocale.value }, emailRedirectTo: appUrl() },
     })
     if (error) throw error
 
@@ -100,7 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: appUrl() },
     })
 
     if (error) throw error
@@ -110,7 +150,7 @@ export const useAuthStore = defineStore('auth', () => {
     const { error } = await supabase.auth.signOut()
     if (error) throw error
     user.value = null
-    queryClient.clear()
+    forgetEntries()
   }
 
   return {

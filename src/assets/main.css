@@ -11,6 +11,9 @@
 /* rei-kit's four materials, chosen in Settings. Quiet is the absence of the
    attribute, so somebody who never opens Settings sees no change. */
 @import 'rei-kit/materials.css';
+/* rei-kit's ten palettes. Rei is the absence of the attribute and leaves Kakei's
+   own pigments alone; the bridge after the night block does the rest. */
+@import 'rei-kit/palettes.css';
 
 /* Scoped styles of the kit's components (BaseSheet, TabBar, ...). They ship as
    plain [data-v-*] rules, so nothing here can collide with Kakei's own CSS. */
@@ -130,6 +133,32 @@
   --color-on-warning: #061518;
 }
 
+/* ── Palettes ──
+   The other direction of the bridge: a chosen palette sets the kit's roles, and
+   Kakei's pigments follow them. After `.dark`, whose values it replaces. */
+[data-palette] {
+  --color-fukami: var(--color-primary);
+  --color-wakanae: var(--color-accent);
+  --color-midori: var(--color-positive);
+  --color-akane: var(--color-negative);
+  --color-kohaku: var(--color-warning);
+  --color-usugiri: var(--color-canvas);
+  --color-wakaba: var(--color-muted);
+}
+/* Several are pale by day; text on a tinted pill takes more ink there. */
+[data-palette]:not(.dark) {
+  --tint: 12%;
+}
+[data-palette].dark .text-positive {
+  color: color-mix(in oklab, var(--color-positive) 58%, var(--color-ink));
+}
+[data-palette]:not(.dark) .text-positive {
+  color: color-mix(in oklab, var(--color-positive) 36%, var(--color-ink));
+}
+[data-palette]:not(.dark) .text-negative {
+  color: color-mix(in oklab, var(--color-negative) 50%, var(--color-ink));
+}
+
 /* ── Shell basics ───────────────────────────────────────────────────────── */
 @layer base {
   html,
@@ -183,6 +212,29 @@
 @utility tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
+}
+
+/* A tinted pill that says how something went. The role's own colour on its own
+   tint measured 4.08:1 by day and 4.35:1 at night, so the text takes some ink. */
+@utility soft-positive {
+  background: color-mix(in oklab, var(--color-positive) 13%, transparent);
+  color: color-mix(in oklab, var(--color-positive) var(--tint, 66%), var(--color-ink));
+}
+@utility soft-negative {
+  background: color-mix(in oklab, var(--color-negative) 13%, transparent);
+  color: color-mix(in oklab, var(--color-negative) var(--tint, 66%), var(--color-ink));
+}
+@utility soft-warning {
+  background: color-mix(in oklab, var(--color-warning) 15%, transparent);
+  color: color-mix(in oklab, var(--color-warning) var(--tint, 60%), var(--color-ink));
+}
+
+/* Four or five segments on the narrowest phones: less air, same height. */
+@media (max-width: 359px) {
+  label > input.peer + span.rounded-control {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+  }
 }
 
 @layer components {

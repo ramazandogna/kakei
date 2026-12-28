@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, Plus, Search } from 'lucide-vue-next'
+import { Check, ChevronDown, Plus, Search } from 'lucide-vue-next'
 
 import { BaseButton, BaseInput, ToneDot, tapFeedback } from 'rei-kit'
 import { toneClasses } from '@/shared/lib/tones'
@@ -119,6 +119,9 @@ function selectFirstMatch() {
   if (only) select(only.id)
 }
 
+/** The whole tree, on request: open by default it pushed Save off the screen. */
+const treeOpen = ref(false)
+
 /** Inline creation. Collapsed until asked for, so it never crowds the chips. */
 const adding = ref(false)
 const newName = ref('')
@@ -193,8 +196,8 @@ async function addCategory() {
         :key="match.id"
         variant="secondary"
         pill
-        size="xs"
-        class="gap-1.5"
+        size="sm"
+        class="min-h-10 gap-1.5"
         :pressed="selected === match.id"
         @click="select(match.id)"
       >
@@ -206,8 +209,8 @@ async function addCategory() {
         v-if="matches.length === 0"
         variant="secondary"
         pill
-        size="xs"
-        class="gap-1.5"
+        size="sm"
+        class="min-h-10 gap-1.5"
         @click="addCategory"
       >
         <Plus class="size-3.5" aria-hidden="true" />
@@ -221,8 +224,8 @@ async function addCategory() {
         :key="category.id"
         variant="secondary"
         pill
-        size="xs"
-        class="gap-1.5"
+        size="sm"
+        class="min-h-10 gap-1.5"
         :pressed="selected === category.id"
         @click="select(category.id)"
       >
@@ -233,8 +236,8 @@ async function addCategory() {
       <BaseButton
         variant="secondary"
         pill
-        size="xs"
-        class="gap-1.5"
+        size="sm"
+        class="min-h-10 gap-1.5"
         :aria-expanded="adding"
         @click="adding = !adding"
       >
@@ -261,7 +264,23 @@ async function addCategory() {
 
     <!-- The full tree. Headings are pickable too: not every expense belongs
          under a child, and forcing one would invent detail nobody meant. -->
-    <div class="border-hair max-h-56 overflow-y-auto rounded-xl border">
+    <BaseButton
+      v-if="!query"
+      variant="quiet"
+      size="xs"
+      class="min-h-11 self-start"
+      :aria-expanded="treeOpen"
+      @click="treeOpen = !treeOpen"
+    >
+      <ChevronDown
+        class="size-4 transition-transform"
+        :class="{ 'rotate-180': treeOpen }"
+        aria-hidden="true"
+      />
+      {{ $t('category.showAll') }}
+    </BaseButton>
+
+    <div v-if="treeOpen && !query" class="border-hair max-h-56 overflow-y-auto rounded-xl border">
       <ul class="divide-hair divide-y">
         <li v-for="node in visibleTree" :key="node.category.id">
           <BaseButton
